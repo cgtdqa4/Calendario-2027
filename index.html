@@ -18,13 +18,15 @@
   header { background: var(--card); padding: 18px 22px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
   header h1 { font-size: 1.35rem; font-weight: 700; }
   header p { font-size: 0.85rem; color: var(--muted); }
-  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
   .control-group { display: flex; flex-direction: column; gap: 4px; }
   .control-group label { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
-  select, button { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.9rem; background: #fff; color: var(--text); font-family: inherit; }
+  select, button, textarea { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.9rem; background: #fff; color: var(--text); font-family: inherit; }
   button { cursor: pointer; }
-  button.btn-print { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: 600; margin-top: 17px; }
+  button.btn-print { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: 600; }
   button.btn-print:hover { background: #334155; }
+  button.btn-ghost { background: #f8fafc; font-weight: 600; }
+  button.btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; font-weight: 600; }
   .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
   .tab-btn { background: var(--card); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; color: var(--muted); transition: all 0.15s ease; }
   .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
@@ -56,8 +58,11 @@
   table.month-table th.sem-col { width: 32px; color: #94a3b8; }
   table.month-table td { text-align: center; padding: 2px; vertical-align: middle; }
   td.sem-num { font-size: 0.7rem; font-weight: 700; color: #64748b; background: #f8fafc; border-radius: 4px; }
-  .day-box { border-radius: 6px; padding: 4px 2px; min-height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.15; }
-  .day-box.empty { background: transparent; }
+  .day-box { position: relative; border-radius: 6px; padding: 4px 2px; min-height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.15; cursor: pointer; transition: transform 0.08s ease, box-shadow 0.12s ease; }
+  .day-box:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15,23,42,0.22); }
+  .day-box.empty { background: transparent; cursor: default; box-shadow: none; transform: none; }
+  .day-box.modified { outline: 2px solid #0f172a; outline-offset: -2px; }
+  .day-box.has-note::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 999px; background: #ffffff; box-shadow: 0 0 0 1px rgba(15,23,42,0.55); }
   .day-num { font-size: 0.82rem; font-weight: 700; }
   .day-code { font-size: 0.68rem; font-weight: 800; opacity: 0.95; }
   .annual-table-wrapper { margin-top: 24px; background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow-x: auto; break-inside: avoid; }
@@ -76,10 +81,22 @@
   .candidate-card small { opacity: 0.85; font-size: 0.75rem; }
   .all-rotas-day-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
   .mini-rota-chip { border-radius: 8px; padding: 8px; text-align: center; font-size: 0.78rem; font-weight: 700; }
+
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-backdrop.open { display: flex; }
+  .modal-card { width: 100%; max-width: 440px; background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 14px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .modal-header h2 { font-size: 1.08rem; }
+  .modal-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .modal-close { border: none; background: transparent; font-size: 1.25rem; line-height: 1; padding: 4px 8px; color: var(--muted); }
+  .modal-actions { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .modal-actions-right { display: flex; gap: 8px; }
+
   @media print {
     @page { size: A4 landscape; margin: 8mm; }
     body { background: #fff; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    .no-print, .tabs, #tab-cambio { display: none !important; }
+    .no-print, .tabs, #tab-cambio, .modal-backdrop { display: none !important; }
     #tab-calendario { display: block !important; }
     header { box-shadow: none; border: 1px solid #cbd5e1; padding: 10px 14px; margin-bottom: 10px; }
     .summary-bar { margin-bottom: 10px; gap: 8px; }
@@ -87,7 +104,7 @@
     .calendar-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .calendar-grid.single-month { grid-template-columns: 1fr; }
     .month-card { box-shadow: none; border: 1px solid #cbd5e1; padding: 8px; }
-    .day-box { min-height: 28px; padding: 2px; }
+    .day-box { min-height: 28px; padding: 2px; cursor: default; }
     .day-num { font-size: 0.72rem; }
     .day-code { font-size: 0.6rem; }
     .annual-table-wrapper { box-shadow: none; border: 1px solid #cbd5e1; margin-top: 12px; page-break-before: always; }
@@ -110,6 +127,9 @@
         <label for="monthSelect">Filtro de Vista</label>
         <select id="monthSelect"></select>
       </div>
+      <button class="btn-ghost" id="exportBtn" type="button">Exportar JSON</button>
+      <button class="btn-ghost" id="importBtn" type="button">Importar JSON</button>
+      <input type="file" id="importFileInput" accept="application/json" hidden />
       <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
     </div>
   </header>
@@ -149,10 +169,44 @@
   </section>
 </div>
 
+<div class="modal-backdrop" id="dayModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalTitle">Editar día</h2>
+        <div class="modal-sub" id="modalSub"></div>
+      </div>
+      <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="control-group">
+      <label for="modalShiftSelect">Turno efectivo (ej. pasar de T a D)</label>
+      <select id="modalShiftSelect">
+        <option value="ORIGINAL">Usar cuadrante original</option>
+        <option value="T">T · Trabajo</option>
+        <option value="TS">T* · Especial</option>
+        <option value="D">D · Descanso</option>
+        <option value="F">F · Festivo</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="modalNoteInput">Nota del día</label>
+      <textarea id="modalNoteInput" rows="3" placeholder="Ej.: Cambio de turno por descanso acordado, médico..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="modalClearBtn" type="button">Quitar cambio y nota</button>
+      <div class="modal-actions-right">
+        <button class="btn-ghost" id="modalCancelBtn" type="button">Cancelar</button>
+        <button class="btn-print" id="modalSaveBtn" type="button" style="margin-top:0;">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const ROTAS = Array.from({ length: 10 }, (_, i) => `R${i + 1} / AM${i + 1}`);
 const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const DIAS_SEMANA_LARGO = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+const STORAGE_KEY = "calendario_am_2027_overrides_v1";
 
 const RAW_2027 = [
   // Enero
@@ -197,6 +251,35 @@ function buildDataFromRaw(rawMonths) {
 
 let DATA_2027 = buildDataFromRaw(RAW_2027);
 
+function loadOverrides() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+let OVERRIDES = loadOverrides();
+let editingContext = null;
+
+function saveOverrides() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(OVERRIDES));
+  } catch (_) {}
+}
+
+const dateKey = (m, d) => `2027-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+function getOverride(r, m, d) {
+  return OVERRIDES[`R${r + 1}`]?.[dateKey(m, d)] || null;
+}
+
+function getEffectiveCode(r, dayObj) {
+  const ov = getOverride(r, dayObj.m, dayObj.d);
+  return ov && ov.estado ? ov.estado : dayObj.estados[r];
+}
+
 const $ = id => document.getElementById(id);
 const rotaSelect = $("rotaSelect");
 const monthSelect = $("monthSelect");
@@ -209,8 +292,27 @@ const formatDescription = code => ({ T: "Trabajo", D: "Descanso", F: "Festivo", 
 
 function contar(dias, r) {
   const c = { T: 0, D: 0, F: 0, TS: 0 };
-  dias.forEach(day => c[day.estados[r]]++);
+  dias.forEach(day => c[getEffectiveCode(r, day)]++);
   return c;
+}
+
+function openDayModal(r, dayObj) {
+  const key = dateKey(dayObj.m, dayObj.d);
+  const ov = getOverride(r, dayObj.m, dayObj.d);
+  const baseCode = dayObj.estados[r];
+  editingContext = { r, m: dayObj.m, d: dayObj.d, key };
+
+  $("modalTitle").textContent = `${DIAS_SEMANA_LARGO[dayObj.dow]} ${dayObj.d} de ${MESES[dayObj.m]} 2027`;
+  $("modalSub").textContent = `${ROTAS[r]} · Cuadrante original: ${formatLabel(baseCode)} (${formatDescription(baseCode)})`;
+  $("modalShiftSelect").value = ov && ov.estado ? ov.estado : "ORIGINAL";
+  $("modalNoteInput").value = ov && ov.nota ? ov.nota : "";
+  $("dayModal").classList.add("open");
+  $("modalShiftSelect").focus();
+}
+
+function closeDayModal() {
+  editingContext = null;
+  $("dayModal").classList.remove("open");
 }
 
 function renderCalendar() {
@@ -221,7 +323,7 @@ function renderCalendar() {
   $("mainTitle").textContent = `${activeTab === "calendario" ? "Calendario AM 2027" : "Cambios"} — ${ROTAS[r]}`;
   $("subTitle").textContent = activeTab === "cambio"
     ? "Consulta qué rotas descansan el día seleccionado"
-    : filtro === "all" ? "Vista anual completa · Enero a Diciembre 2027" : `Vista mensual · ${MESES[filtro]} 2027`;
+    : (filtro === "all" ? "Vista anual completa · Enero a Diciembre 2027" : `Vista mensual · ${MESES[filtro]} 2027`) + " · Clic en un día para cambiar turno o añadir nota";
 
   const c = contar(dias, r);
   const tarjeta = (cls, code, texto) => `
@@ -262,9 +364,17 @@ function renderCalendar() {
           fila += `<td><div class="day-box empty"></div></td>`;
           continue;
         }
-        const code = item.estados[r];
-        fila += `<td><div class="day-box ${code}" title="${item.d} ${MESES[m]} 2027 - ${formatLabel(code)}">
-          <span class="day-num">${item.d}</span><span class="day-code">${formatLabel(code)}</span></div></td>`;
+        const baseCode = item.estados[r];
+        const ov = getOverride(r, item.m, item.d);
+        const code = ov && ov.estado ? ov.estado : baseCode;
+        const isModified = Boolean(ov && ov.estado && ov.estado !== baseCode);
+        const hasNote = Boolean(ov && ov.nota && ov.nota.trim());
+        const titleParts = [`${item.d} ${MESES[m]} 2027 - ${formatLabel(code)}`];
+        if (isModified) titleParts.push(`(original: ${formatLabel(baseCode)})`);
+        if (hasNote) titleParts.push(`Nota: ${ov.nota.trim()}`);
+
+        fila += `<td><div class="day-box ${code} ${isModified ? "modified" : ""} ${hasNote ? "has-note" : ""}" data-m="${item.m}" data-d="${item.d}" title="${titleParts.join(" · ").replace(/"/g, "&quot;")}">
+          <span class="day-num">${item.d}</span><span class="day-code">${formatLabel(code)}${isModified ? "*" : ""}</span></div></td>`;
       }
       filas += `<tr><td class="sem-num">${primero.semana || "-"}</td>${fila}</tr>`;
     }
@@ -281,6 +391,15 @@ function renderCalendar() {
         <tbody>${filas}</tbody>
       </table>`;
     grid.appendChild(card);
+  });
+
+  grid.querySelectorAll(".day-box[data-m]").forEach(el => {
+    el.addEventListener("click", () => {
+      const m = Number(el.dataset.m);
+      const d = Number(el.dataset.d);
+      const dayObj = DATA_2027.find(x => x.m === m && x.d === d);
+      if (dayObj) openDayModal(r, dayObj);
+    });
   });
 
   $("allRotasBody").innerHTML = ROTAS.map((nombre, i) => {
@@ -304,25 +423,29 @@ function renderSwapTab() {
   const m = Number(swapMonthSelect.value);
   const n = Number(swapDaySelect.value) || 1;
   const dia = DATA_2027.find(x => x.m === m && x.d === n);
-  const mio = dia.estados[r];
+  const mio = getEffectiveCode(r, dia);
+  const ov = getOverride(r, m, n);
 
   $("myDayStatusBox").innerHTML = `
     <div>
       <strong style="font-size:0.95rem;">${DIAS_SEMANA_LARGO[dia.dow]} ${dia.d} de ${MESES[dia.m]} de 2027</strong>
-      <div style="font-size:0.8rem;color:var(--muted);">Tu turno en ${ROTAS[r]}</div>
+      <div style="font-size:0.8rem;color:var(--muted);">Tu turno en ${ROTAS[r]}${ov?.nota ? ` · Nota: ${ov.nota}` : ""}</div>
     </div>
     <span class="badge ${mio}">${formatLabel(mio)} · ${formatDescription(mio)}</span>`;
 
-  const libres = ROTAS.filter((_, i) => i !== r && dia.estados[i] === "D");
+  const libres = ROTAS.filter((_, i) => i !== r && getEffectiveCode(i, dia) === "D");
   $("restingRotasList").innerHTML = libres.length
     ? libres.map(nombre => `<div class="candidate-card"><strong>${nombre}</strong><small>Descansa (D)</small></div>`).join("")
     : `<p style="font-size:0.85rem;color:var(--muted);">Ninguna otra rota descansa (D) este día.</p>`;
 
-  $("allRotasDayStrip").innerHTML = ROTAS.map((nombre, i) => `
-    <div class="mini-rota-chip ${dia.estados[i]}">
-      <div>${nombre}${i === r ? " (Tú)" : ""}</div>
-      <div>${formatLabel(dia.estados[i])}</div>
-    </div>`).join("");
+  $("allRotasDayStrip").innerHTML = ROTAS.map((nombre, i) => {
+    const code = getEffectiveCode(i, dia);
+    return `
+      <div class="mini-rota-chip ${code}">
+        <div>${nombre}${i === r ? " (Tú)" : ""}</div>
+        <div>${formatLabel(code)}</div>
+      </div>`;
+  }).join("");
 }
 
 rotaSelect.innerHTML = ROTAS.map((nombre, i) => `<option value="${i}">${nombre}</option>`).join("");
@@ -353,6 +476,73 @@ monthSelect.addEventListener("change", renderCalendar);
 swapMonthSelect.addEventListener("change", () => { populateDays(); renderSwapTab(); });
 swapDaySelect.addEventListener("change", renderSwapTab);
 
+// Eventos del modal
+$("modalCloseBtn").addEventListener("click", closeDayModal);
+$("modalCancelBtn").addEventListener("click", closeDayModal);
+$("dayModal").addEventListener("click", e => { if (e.target === $("dayModal")) closeDayModal(); });
+
+$("modalSaveBtn").addEventListener("click", () => {
+  if (!editingContext) return;
+  const { r, key } = editingContext;
+  const rotaKey = `R${r + 1}`;
+  const shiftVal = $("modalShiftSelect").value;
+  const notaVal = $("modalNoteInput").value.trim();
+
+  OVERRIDES[rotaKey] = OVERRIDES[rotaKey] || {};
+  if (shiftVal === "ORIGINAL" && !notaVal) {
+    delete OVERRIDES[rotaKey][key];
+  } else {
+    OVERRIDES[rotaKey][key] = {
+      estado: shiftVal === "ORIGINAL" ? null : shiftVal,
+      nota: notaVal
+    };
+  }
+  saveOverrides();
+  closeDayModal();
+  renderCalendar();
+  if (activeTab === "cambio") renderSwapTab();
+});
+
+$("modalClearBtn").addEventListener("click", () => {
+  if (!editingContext) return;
+  const { r, key } = editingContext;
+  const rotaKey = `R${r + 1}`;
+  if (OVERRIDES[rotaKey]) {
+    delete OVERRIDES[rotaKey][key];
+    saveOverrides();
+  }
+  closeDayModal();
+  renderCalendar();
+  if (activeTab === "cambio") renderSwapTab();
+});
+
+// Exportar / Importar JSON
+$("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(OVERRIDES, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "calendario-am-2027-notas-cambios.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+$("importBtn").addEventListener("click", () => $("importFileInput").click());
+$("importFileInput").addEventListener("change", async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (parsed && typeof parsed === "object") {
+      OVERRIDES = parsed;
+      saveOverrides();
+      renderCalendar();
+      if (activeTab === "cambio") renderSwapTab();
+    }
+  } catch (_) {}
+  e.target.value = "";
+});
+
 async function initApp() {
   populateDays();
   renderCalendar();
@@ -377,9 +567,7 @@ async function initApp() {
     populateDays();
     renderCalendar();
     if (activeTab === "cambio") renderSwapTab();
-  } catch (_) {
-    // Si se abre con file:// o sin JSON, usa RAW_2027 ya sincronizado con el Excel
-  }
+  } catch (_) {}
 }
 
 initApp();
